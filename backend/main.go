@@ -45,6 +45,31 @@ func insertPropHandler(db *sql.DB) echo.HandlerFunc {
 	}
 }
 
+type TrickData struct {
+	Name string `json:"name"`
+	PropId int `json:"prop_id"`
+	Code string `json:"code"`
+}
+
+func registerTrickHandler(db *sql.DB) echo.HandlerFunc {
+	return func(c *echo.Context) error {
+		var trick TrickData
+		if err := c.Bind(&trick); err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("%+v", err))
+		}
+
+		name, prop_id, code := trick.Name, trick.PropId, trick.Code
+		if name == "" || prop_id == 0 || code == "" {
+			return echo.NewHTTPError(http.StatusBadRequest, "Every field must be filled")
+		}
+
+		if _, err := db.Exec("INSERT INTO tricks (trick_name, prop_id, code) VALUES (?, ?, ?)", name, prop_id, code); err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
+		} 
+		return c.NoContent(http.StatusCreated)
+	}
+}
+
 func main() {
 	e := echo.New()
 
