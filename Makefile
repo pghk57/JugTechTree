@@ -1,3 +1,5 @@
+-include .env
+
 sql_shell: 
 	docker compose exec db mysql -u root -p
 
@@ -9,3 +11,15 @@ docker_log:
 
 docker_down:
 	docker compose down
+
+mig_create:
+	docker compose run --rm migrate create -ext sql -dir /migrations -seq ${NAM}
+
+mig_up:
+	docker compose run --rm migrate -path=/migrations -database="mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@tcp(db:3306)/jtt?charset=utf8mb4" up
+
+mig_rollback:
+	docker compose run --rm migrate -path=/migrations -database="mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@tcp(db:3306)/jtt?charset=utf8mb4" down ${NUM}
+
+mig_force:
+	docker compose run --rm migrate -path=/migrations -database="mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@tcp(db:3306)/jtt?charset=utf8mb4" force ${V}
