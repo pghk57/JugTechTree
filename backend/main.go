@@ -3,10 +3,13 @@ package main
 import (
 	"database/sql"
 	"fmt"
-	_ "github.com/go-sql-driver/mysql"
 	"log"
 	"net/http"
 	"os"
+	"strconv"
+	"time"
+
+	_ "github.com/go-sql-driver/mysql"
 
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
@@ -71,9 +74,39 @@ func insertPropHandler(db *sql.DB) echo.HandlerFunc {
 }
 
 type TrickData struct {
-	Name   string `json:"name"`
-	PropId int    `json:"prop_id"`
-	Code   string `json:"code"`
+	Id        int       `json:"id"`
+	Name      string    `json:"name"`
+	PropId    int       `json:"prop_id"`
+	Code      string    `json:"code"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+func getTrickHandler(db *sql.DB) echo.HandlerFunc {
+	return func(c *echo.Context) error {
+		propId, err := strconv.Atoi(c.QueryParam("prop_id"))
+		if err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("%+v", err))
+		}
+
+		rows, err := db.Query("SELECT * FROM tricks WHERE prop_id = ?;", propId)
+		if err != nil {
+			echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
+		}
+		defer rows.Close()
+
+		var tricks []TrickData
+		for rows.Next() {
+			var trick TrickData
+			err := rows.Scan(&trick.Id, &trick.Name, &trick.PropId, &trick.Code, &trick.CreatedAt, &trick.UpdatedAt)
+			if err != nil {
+				return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
+			}
+			tricks = append(tricks, trick)
+		}
+		return c.JSON(http.StatusOK, tricks)
+	}
+
 }
 
 func registerTrickHandler(db *sql.DB) echo.HandlerFunc {
@@ -83,12 +116,12 @@ func registerTrickHandler(db *sql.DB) echo.HandlerFunc {
 			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("%+v", err))
 		}
 
-		name, prop_id, code := trick.Name, trick.PropId, trick.Code
-		if name == "" || prop_id == 0 || code == "" {
+		name, propId, code := trick.Name, trick.PropId, trick.Code
+		if name == "" || propId == 0 || code == "" {
 			return echo.NewHTTPError(http.StatusBadRequest, "Every field must be filled")
 		}
 
-		if _, err := db.Exec("INSERT INTO tricks (trick_name, prop_id, code) VALUES (?, ?, ?)", name, prop_id, code); err != nil {
+		if _, err := db.Exec("INSERT INTO tricks (trick_name, prop_id, code) VALUES (?, ?, ?)", name, propId, code); err != nil {
 			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
 		}
 		return c.NoContent(http.StatusCreated)
@@ -101,8 +134,8 @@ func main() {
 	e.Use(middleware.RequestLogger())
 	e.Use(middleware.Recover())
 
-	db_user, db_user_pass := os.Getenv("DB_USER"), os.Getenv("DB_PASSWORD")
-	dsn := db_user + ":" + db_user_pass + "@tcp(db:3306)/jtt?parseTime=true&loc=Asia%2FTokyo&charset=utf8mb4"
+	dbUser, dbUserPass := os.Getenv("DB_USER"), os.Getenv("DB_PASSWORD")
+	dsn := dbUser + ":" + dbUserPass + "@tcp(db:3306)/jtt?parseTime=true&loc=Asia%2FTokyo&charset=utf8mb4"
 	db, err := sql.Open("mysql", dsn)
 	if err != nil {
 		log.Fatal(err)
@@ -111,6 +144,7 @@ func main() {
 	api := e.Group("/api")
 	api.GET("/health", healthHandler)
 	api.GET("/prop", getPropHandler(db))
+	api.GET("/trick", getTrickHandler(db))
 	api.POST("/prop", insertPropHandler(db))
 	api.POST("/trick", registerTrickHandler(db))
 
