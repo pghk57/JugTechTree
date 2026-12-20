@@ -1,0 +1,1 @@
+DROP TABLE IF EXISTS required_route_members;
