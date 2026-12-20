@@ -12,6 +12,9 @@ docker_log:
 docker_down:
 	docker compose down
 
+frontend_rebuild:
+	docker compose up -d --build --renew-anon-volumes frontend
+
 mig_create:
 	docker compose run --rm migrate create -ext sql -dir /migrations -seq ${NAM}
 
