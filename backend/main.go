@@ -31,7 +31,7 @@ func getPropHandler(db *sql.DB) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		rows, err := db.Query("SELECT * FROM props;")
 		if err != nil {
-			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprint("%+v", err))
+			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
 		}
 		defer rows.Close()
 
@@ -40,12 +40,12 @@ func getPropHandler(db *sql.DB) echo.HandlerFunc {
 			var prop PropData
 			err := rows.Scan(&prop.Id, &prop.Prop_name, &prop.Code)
 			if err != nil {
-				return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprint("%+v", err))
+				return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
 			}
 			props = append(props, prop)
 		}
 		if err := rows.Err(); err != nil {
-			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprint("%+v", err))
+			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
 		}
 		return c.JSON(http.StatusOK, props)
 	}
