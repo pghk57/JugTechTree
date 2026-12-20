@@ -1,29 +1,69 @@
 package main
 
 import (
+	"database/sql"
+	"fmt"
+	_ "github.com/go-sql-driver/mysql"
+	"log"
 	"net/http"
+	"os"
 
-	"github.com/labstack/echo/v4"
-	"github.com/labstack/echo/v4/middleware"
+	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
 )
 
 type Health struct {
 	Res string `json:"res"`
 }
 
-func healthHandler(c echo.Context) error {
+func healthHandler(c *echo.Context) error {
 	testHealth := Health{"ok"}
 	return c.JSON(http.StatusOK, testHealth)
+}
+
+type PropData struct {
+	Prop_name string `json:"prop_name"`
+	Code      string `json:"code"`
+}
+
+func insertPropHandler(db *sql.DB) echo.HandlerFunc {
+	return func(c *echo.Context) error {
+		propData := PropData{}
+		if err := c.Bind(&propData); err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("%+v", err))
+		}
+
+		prop_name, code := propData.Prop_name, propData.Code
+		if prop_name == "" || code == "" {
+			return echo.NewHTTPError(http.StatusBadRequest, "Neither prop name nor code can be empty; prop_name: " + prop_name + " code: " + code)
+		}
+		
+		if _, err := db.Exec("INSERT INTO props (prop_name, code) VALUES (?, ?)", prop_name, code); err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
+		} 
+		return c.NoContent(http.StatusCreated)
+	}
 }
 
 func main() {
 	e := echo.New()
 
-	e.Use(middleware.Logger())
+	e.Use(middleware.RequestLogger())
 	e.Use(middleware.Recover())
+
+	db_user, db_user_pass := os.Getenv("DB_USER"), os.Getenv("DB_PASSWORD")
+	dsn := db_user + ":" + db_user_pass + "@tcp(db:3306)/jtt?parseTime=true&loc=Asia%2FTokyo&charset=utf8mb4"
+	db, err := sql.Open("mysql", dsn)
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	api := e.Group("/api")
 	api.GET("/health", healthHandler)
+	api.POST("/prop", insertPropHandler(db))
+	api.POST("/trick", registerTrickHandler(db))
 
-	e.Logger.Fatal(e.Start(":8080"))
+	if err := e.Start(":8080"); err != nil {
+		e.Logger.Error("failed to start server", "error", err)
+	}
 }
