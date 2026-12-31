@@ -30,7 +30,7 @@ type PropData struct {
 	Code      string `json:"code"`
 }
 
-func getPropHandler(db *sql.DB) echo.HandlerFunc {
+func getPropsHandler(db *sql.DB) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		rows, err := db.Query("SELECT * FROM props;")
 		if err != nil {
@@ -82,7 +82,7 @@ type TrickData struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-func getTrickHandler(db *sql.DB) echo.HandlerFunc {
+func getTricksHandler(db *sql.DB) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		propId, err := strconv.Atoi(c.QueryParam("prop_id"))
 		if err != nil {
@@ -143,10 +143,11 @@ func main() {
 
 	api := e.Group("/api")
 	api.GET("/health", healthHandler)
-	api.GET("/prop", getPropHandler(db))
-	api.GET("/trick", getTrickHandler(db))
+	api.GET("/props", getPropsHandler(db))
+	api.GET("/tricks", getTricksHandler(db))
 	api.POST("/prop", insertPropHandler(db))
 	api.POST("/trick", registerTrickHandler(db))
+
 
 	if err := e.Start(":8080"); err != nil {
 		e.Logger.Error("failed to start server", "error", err)
