@@ -47,3 +47,15 @@ export async function getRequiredRouteMembers(): Promise<RequiredRouteMember[]> 
   if (!res.ok) throw new Error(`HTTP${res.status}`)
   return res.json()
 }
+
+export type RecommendedEdge = {
+  id: number
+  from_trick_id: number
+  to_trick_id: number
+}
+
+export async function getRecommendedEdges(): Promise<RecommendedEdge[]> {
+  const res = await fetch(`/api/recommended-edges`)
+  if (!res.ok) throw new Error(`HTTP${res.status}`)
+  return res.json()
+}
