@@ -220,6 +220,28 @@ type RecommendedEdge struct {
 	ToTrickId   int `json:"to_trick_id"`
 }
 
+func getRecommendedEdgesHandler(db *sql.DB) echo.HandlerFunc {
+	return func(c *echo.Context) error {
+		rows, err := db.Query("SELECT * FROM recommended_edges;")
+		if err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
+		}
+		defer rows.Close()
+
+		recommendedEdges := []RecommendedEdge{}
+		for rows.Next() {
+			var recommendedEdge RecommendedEdge
+			err := rows.Scan(&recommendedEdge.Id, &recommendedEdge.FromTrickId, &recommendedEdge.ToTrickId)
+			if err != nil {
+				return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
+			}
+
+			recommendedEdges = append(recommendedEdges, recommendedEdge)
+		}
+		return c.JSON(http.StatusOK, recommendedEdges)
+	}
+}
+
 func registerRecommendedEdgeHandler(db *sql.DB) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		var recommendedEdge RecommendedEdge
@@ -257,6 +279,7 @@ func main() {
 	api.GET("/tricks", getTricksHandler(db))
 	api.GET("/required-routes", getRequiredRoutesHandler(db))
 	api.GET("/required-route-members", getRequiredRouteMembersHandler(db))
+	api.GET("/recommended-edges", getRecommendedEdgesHandler(db))
 
 	api.POST("/prop", insertPropHandler(db))
 	api.POST("/trick", registerTrickHandler(db))
