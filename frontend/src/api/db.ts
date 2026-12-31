@@ -37,3 +37,13 @@ export async function getRequiredRoutes(): Promise<RequiredRoute[]> {
   return res.json()
 }
 
+export type RequiredRouteMember = {
+  route_id: number
+  required_trick_id: number
+}
+
+export async function getRequiredRouteMembers(): Promise<RequiredRouteMember[]> {
+  const res = await fetch(`/api/required-route-members`)
+  if (!res.ok) throw new Error(`HTTP${res.status}`)
+  return res.json()
+}
