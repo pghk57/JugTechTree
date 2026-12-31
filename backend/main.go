@@ -202,7 +202,7 @@ func main() {
 	e.Use(middleware.Recover())
 
 	dbUser, dbUserPass := os.Getenv("DB_USER"), os.Getenv("DB_PASSWORD")
-	dsn := dbUser + ":" + dbUserPass + "@tcp(db:3306)/jtt?parseTime=true&loc=Asia%2FTokyo&charset=utf8mb4"
+	dsn := dbUser + ":" + dbUserPass + "@tcp(db:3306)/jtt?parseTime=true&loc=UTC&charset=utf8mb4"
 	db, err := sql.Open("mysql", dsn)
 	if err != nil {
 		log.Fatal(err)
