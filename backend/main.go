@@ -178,7 +178,7 @@ type RecommendedEdge struct {
 }
 
 func registerRecommendedEdgeHandler(db *sql.DB) echo.HandlerFunc {
-	return func (c *echo.Context) error {
+	return func(c *echo.Context) error {
 		var recommendedEdge RecommendedEdge
 		if err := c.Bind(&recommendedEdge); err != nil {
 			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("%+v", err))
