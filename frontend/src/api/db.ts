@@ -32,7 +32,7 @@ export type RequiredRoute = {
 }
 
 export async function getRequiredRoutes(): Promise<RequiredRoute[]> {
-    const res = await fetch(`/api/required_routes`)
+    const res = await fetch(`/api/required-routes`)
     if (!res.ok) throw new Error(`HTTP${res.status}`)
     return res.json()
 }
