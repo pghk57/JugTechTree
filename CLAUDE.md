@@ -8,6 +8,13 @@ JugTechTree (JTT) は現在 **企画・設計段階** にあり、アプリケ�
 
 プロジェクトの目的・機能・設計は `docs/` を参照。`docs/design/software_architecture.md` のアーキテクチャは暫定であり、今後変わる可能性がある。
 
+## フロントエンドのコマンド（`frontend/` で実行）
+
+- `npm run format`: Prettier で `src/` を整形する（書き換えあり）
+- `npm run lint`: oxlint → ESLint の順に実行し、自動修正する（書き換えあり）
+- `npm run check`: 整形・lint・型チェックを確認のみで行う（書き換えなし。PR 前に実行）
+- ルートの Makefile からも `make frontend_format` / `frontend_lint` / `frontend_check` で呼べる
+
 ## 開発者との関わり方
 
 以下は開発者からの指示であり、デフォルトの振る舞いより優先する。プロジェクトに参加する開発者は全員が開発未経験である。
