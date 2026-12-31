@@ -3,9 +3,20 @@ import type { Edge, Node } from '@xyflow/vue'
 import { onMounted, ref, shallowRef } from 'vue'
 import { Background, Controls, MiniMap, VueFlow } from '@xyflow/vue'
 import { getLayoutedElements } from '@/api/layout'
-import { getProps, getTricks, type Prop, type Trick } from '@/api/db'
+import {
+  getProps,
+  getTricks,
+  type RecommendedEdge,
+  type RequiredRoute,
+  type RequiredRouteMember,
+  type Prop,
+  type Trick,
+  getRequiredRoutes,
+  getRequiredRouteMembers,
+  getRecommendedEdges,
+} from '@/api/db'
 import { useRoute } from 'vue-router'
-import { convertTrickData } from '@/api/toFlowElements'
+import { convertIntoGraphElements } from '@/api/toFlowElements'
 
 const jugProps = ref<Prop[]>()
 const getPropsError = ref<string | null>()
@@ -13,6 +24,12 @@ const propCodeToId = new Map<string, number>()
 const route = useRoute()
 const tricks = shallowRef<Trick[]>([])
 const getTricksError = shallowRef<string | null>()
+const requiredRoutes = shallowRef<RequiredRoute[]>([])
+const getRequiredRoutesError = shallowRef<string | null>()
+const requiredRouteMembers = shallowRef<RequiredRouteMember[]>([])
+const getRequiredRouteMembersError = shallowRef<string | null>()
+const recommendedEdges = shallowRef<RecommendedEdge[]>([])
+const getRecommendedEdgesError = shallowRef<string | null>()
 const nodes = shallowRef<Node[]>([])
 const edges = shallowRef<Edge[]>([])
 
@@ -34,12 +51,32 @@ onMounted(async () => {
     getPropsError.value = String(e)
   }
 
-  const initialNodes: Node[] = convertTrickData(tricks.value)
-  const initialEdges: Edge[] = [
-    { id: '1->2', source: '1h-idling', target: '1h-speedloop', type: 'smoothstep' },
-  ]
+  try {
+    requiredRoutes.value = await getRequiredRoutes()
+  } catch (e) {
+    getRequiredRoutesError.value = String(e)
+  }
 
-  const layoutedElements = getLayoutedElements(initialNodes, initialEdges)
+  try {
+    requiredRouteMembers.value = await getRequiredRouteMembers()
+  } catch (e) {
+    getRequiredRouteMembersError.value = String(e)
+  }
+
+  try {
+    recommendedEdges.value = await getRecommendedEdges()
+  } catch (e) {
+    getRecommendedEdgesError.value = String(e)
+  }
+
+  const initialElements = convertIntoGraphElements(
+    tricks.value,
+    requiredRoutes.value,
+    requiredRouteMembers.value,
+    recommendedEdges.value,
+  )
+
+  const layoutedElements = getLayoutedElements(initialElements.nodes, initialElements.edges)
   nodes.value = layoutedElements.nodes
   edges.value = layoutedElements.edges
 })
@@ -56,7 +93,10 @@ onMounted(async () => {
   </div>
 
   <p>{{ getTricksError != null ? getTricksError : 'succeeded to getTricks' }}</p>
-  <p>{{ nodes }}</p>
+  <p>requiredRoutes: {{ requiredRoutes }}</p>
+  <p>requiredRouteMemberes: {{ requiredRouteMembers }}</p>
+  <p>recommendedEdges: {{ recommendedEdges }}</p>
+  <p>edges: {{ edges }}</p>
 </template>
 
 <style>

@@ -130,7 +130,7 @@ func registerTrickHandler(db *sql.DB) echo.HandlerFunc {
 
 type RequiredRoute struct {
 	Id          int `json:"id"`
-	GoalTrickId int `json:"trick_id"`
+	GoalTrickId int `json:"goal_trick_id"`
 }
 
 func getRequiredRoutesHandler(db *sql.DB) echo.HandlerFunc {
