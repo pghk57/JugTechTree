@@ -1,7 +1,6 @@
 import { type Node } from '@xyflow/vue'
 import type { Trick } from './db'
 
-
 export function convertTrickData(tricks: Trick[]) {
   //  { "id": number, "name": string, "prop_id": number, "code": string, "created_at": string, "updated_at": string }
   //  { id: 'diabolo', data: { label: 'ディアボロ' }, position: { x: 0, y: 0 } }

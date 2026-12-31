@@ -35,13 +35,14 @@ onMounted(async () => {
   }
 
   const initialNodes: Node[] = convertTrickData(tricks.value)
-  const initialEdges: Edge[] = [{ id: '1->2', source: '1h-idling', target: '1h-speedloop', type: 'smoothstep' }]
+  const initialEdges: Edge[] = [
+    { id: '1->2', source: '1h-idling', target: '1h-speedloop', type: 'smoothstep' },
+  ]
 
   const layoutedElements = getLayoutedElements(initialNodes, initialEdges)
   nodes.value = layoutedElements.nodes
   edges.value = layoutedElements.edges
 })
-
 </script>
 
 <template>
@@ -54,7 +55,7 @@ onMounted(async () => {
     </VueFlow>
   </div>
 
-  <p>{{ getTricksError != null ? getTricksError : "succeeded to getTricks" }}</p>
+  <p>{{ getTricksError != null ? getTricksError : 'succeeded to getTricks' }}</p>
   <p>{{ nodes }}</p>
 </template>
 

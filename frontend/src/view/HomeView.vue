@@ -18,13 +18,12 @@ const props = ref<Prop[]>()
 const getPropsError = ref<string | null>(null)
 
 onMounted(async () => {
-    try {
-        props.value = await getProps()
-    } catch(e) {
-        getPropsError.value = String(e)
-    }
+  try {
+    props.value = await getProps()
+  } catch (e) {
+    getPropsError.value = String(e)
+  }
 })
-
 </script>
 
 <template>
@@ -36,10 +35,14 @@ onMounted(async () => {
 
   <p>health check : {{ health == undefined ? fetchHealthError : health.res }}</p>
   <p>click below to visit tree</p>
-  <RouterLink v-for="prop in props" :key="prop.id" :to="{ name: 'Tree', params: { code: prop.code}}">
+  <RouterLink
+    v-for="prop in props"
+    :key="prop.id"
+    :to="{ name: 'Tree', params: { code: prop.code } }"
+  >
     {{ prop.prop_name }}
-    <br>
-    </RouterLink>
+    <br />
+  </RouterLink>
   <p>GET /api/prop : {{ getPropsError }}</p>
 </template>
 
