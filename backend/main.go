@@ -128,6 +128,32 @@ func registerTrickHandler(db *sql.DB) echo.HandlerFunc {
 	}
 }
 
+type RequiredRoute struct {
+	GoalTrickId int `json:"trick_id"`
+}
+
+func registerRequiredRouteHandler(db *sql.DB) echo.HandlerFunc {
+	return func(c *echo.Context) error {
+		var requiredRoute RequiredRoute
+		if err := c.Bind(&requiredRoute); err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("%+v", err))
+		}
+
+		if requiredRoute.GoalTrickId == 0 {
+			return echo.NewHTTPError(http.StatusBadRequest, "trick id must be specified")
+		}
+		if _, err := db.Exec("INSERT INTO required_routes (trick_id) VALUES (?)", requiredRoute.GoalTrickId); err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
+		}
+		return c.NoContent(http.StatusCreated)
+	}
+}
+
+type RequiredRouteMember struct {
+	RouteId         int `json:"route_id"`
+	RequiredTrickId int `json:"required_trick_id"`
+}
+
 func main() {
 	e := echo.New()
 
@@ -147,7 +173,7 @@ func main() {
 	api.GET("/tricks", getTricksHandler(db))
 	api.POST("/prop", insertPropHandler(db))
 	api.POST("/trick", registerTrickHandler(db))
-
+	api.POST("/required-route", registerRequiredRouteHandler(db))
 
 	if err := e.Start(":8080"); err != nil {
 		e.Logger.Error("failed to start server", "error", err)
