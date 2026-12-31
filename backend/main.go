@@ -25,9 +25,9 @@ func healthHandler(c *echo.Context) error {
 }
 
 type Prop struct {
-	Id        int    `json:"id"`
+	Id       int    `json:"id"`
 	PropName string `json:"prop_name"`
-	Code      string `json:"code"`
+	Code     string `json:"code"`
 }
 
 func getPropsHandler(db *sql.DB) echo.HandlerFunc {
@@ -129,12 +129,12 @@ func registerTrickHandler(db *sql.DB) echo.HandlerFunc {
 }
 
 type RequiredRoute struct {
-	Id int `json:"id"`
+	Id          int `json:"id"`
 	GoalTrickId int `json:"trick_id"`
 }
 
 func getRequiredRoutesHandler(db *sql.DB) echo.HandlerFunc {
-	return func (c *echo.Context) error {
+	return func(c *echo.Context) error {
 		rows, err := db.Query("SELECT * FROM required_routes;")
 		if err != nil {
 			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
@@ -174,6 +174,27 @@ func registerRequiredRouteHandler(db *sql.DB) echo.HandlerFunc {
 type RequiredRouteMember struct {
 	RouteId         int `json:"route_id"`
 	RequiredTrickId int `json:"required_trick_id"`
+}
+
+func getRequiredRouteMembersHandler(db *sql.DB) echo.HandlerFunc {
+	return func(c *echo.Context) error {
+		rows, err := db.Query("SELECT * FROM required_route_members;")
+		if err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
+		}
+		defer rows.Close()
+
+		requiredRouteMembers := []RequiredRouteMember{}
+		for rows.Next() {
+			var requiredRouteMember RequiredRouteMember
+			err := rows.Scan(&requiredRouteMember.RouteId, &requiredRouteMember.RequiredTrickId)
+			if err != nil {
+				return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
+			}
+			requiredRouteMembers = append(requiredRouteMembers, requiredRouteMember)
+		}
+		return c.JSON(http.StatusOK, requiredRouteMembers)
+	}
 }
 
 func registerRequiredRouteMemberHandler(db *sql.DB) echo.HandlerFunc {
@@ -235,6 +256,7 @@ func main() {
 	api.GET("/props", getPropsHandler(db))
 	api.GET("/tricks", getTricksHandler(db))
 	api.GET("/required-routes", getRequiredRoutesHandler(db))
+	api.GET("/required-route-members", getRequiredRouteMembersHandler(db))
 
 	api.POST("/prop", insertPropHandler(db))
 	api.POST("/trick", registerTrickHandler(db))
