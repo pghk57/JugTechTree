@@ -24,7 +24,7 @@ func healthHandler(c *echo.Context) error {
 	return c.JSON(http.StatusOK, testHealth)
 }
 
-type PropData struct {
+type Prop struct {
 	Id        int    `json:"id"`
 	PropName string `json:"prop_name"`
 	Code      string `json:"code"`
@@ -38,9 +38,9 @@ func getPropsHandler(db *sql.DB) echo.HandlerFunc {
 		}
 		defer rows.Close()
 
-		props := []PropData{}
+		props := []Prop{}
 		for rows.Next() {
-			var prop PropData
+			var prop Prop
 			err := rows.Scan(&prop.Id, &prop.PropName, &prop.Code)
 			if err != nil {
 				return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
@@ -56,7 +56,7 @@ func getPropsHandler(db *sql.DB) echo.HandlerFunc {
 
 func insertPropHandler(db *sql.DB) echo.HandlerFunc {
 	return func(c *echo.Context) error {
-		propData := PropData{}
+		propData := Prop{}
 		if err := c.Bind(&propData); err != nil {
 			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("%+v", err))
 		}
@@ -73,7 +73,7 @@ func insertPropHandler(db *sql.DB) echo.HandlerFunc {
 	}
 }
 
-type TrickData struct {
+type Trick struct {
 	Id        int       `json:"id"`
 	Name      string    `json:"name"`
 	PropId    int       `json:"prop_id"`
@@ -95,9 +95,9 @@ func getTricksHandler(db *sql.DB) echo.HandlerFunc {
 		}
 		defer rows.Close()
 
-		tricks := []TrickData{}
+		tricks := []Trick{}
 		for rows.Next() {
-			var trick TrickData
+			var trick Trick
 			err := rows.Scan(&trick.Id, &trick.Code, &trick.PropId, &trick.Name, &trick.CreatedAt, &trick.UpdatedAt)
 			if err != nil {
 				return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
@@ -111,7 +111,7 @@ func getTricksHandler(db *sql.DB) echo.HandlerFunc {
 
 func registerTrickHandler(db *sql.DB) echo.HandlerFunc {
 	return func(c *echo.Context) error {
-		var trick TrickData
+		var trick Trick
 		if err := c.Bind(&trick); err != nil {
 			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("%+v", err))
 		}
@@ -129,7 +129,29 @@ func registerTrickHandler(db *sql.DB) echo.HandlerFunc {
 }
 
 type RequiredRoute struct {
+	Id int `json:"id"`
 	GoalTrickId int `json:"trick_id"`
+}
+
+func getRequiredRoutesHandler(db *sql.DB) echo.HandlerFunc {
+	return func (c *echo.Context) error {
+		rows, err := db.Query("SELECT * FROM required_routes;")
+		if err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
+		}
+		defer rows.Close()
+
+		requiredRoutes := []RequiredRoute{}
+		for rows.Next() {
+			var requiredRoute RequiredRoute
+			err := rows.Scan(&requiredRoute.Id, &requiredRoute.GoalTrickId)
+			if err != nil {
+				return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
+			}
+			requiredRoutes = append(requiredRoutes, requiredRoute)
+		}
+		return c.JSON(http.StatusOK, requiredRoutes)
+	}
 }
 
 func registerRequiredRouteHandler(db *sql.DB) echo.HandlerFunc {
@@ -212,6 +234,8 @@ func main() {
 	api.GET("/health", healthHandler)
 	api.GET("/props", getPropsHandler(db))
 	api.GET("/tricks", getTricksHandler(db))
+	api.GET("/required-routes", getRequiredRoutesHandler(db))
+
 	api.POST("/prop", insertPropHandler(db))
 	api.POST("/trick", registerTrickHandler(db))
 	api.POST("/required-route", registerRequiredRouteHandler(db))
