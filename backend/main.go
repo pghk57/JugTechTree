@@ -98,7 +98,7 @@ func getTrickHandler(db *sql.DB) echo.HandlerFunc {
 		var tricks []TrickData
 		for rows.Next() {
 			var trick TrickData
-			err := rows.Scan(&trick.Id, &trick.Name, &trick.PropId, &trick.Code, &trick.CreatedAt, &trick.UpdatedAt)
+			err := rows.Scan(&trick.Id, &trick.Code, &trick.PropId, &trick.Name, &trick.CreatedAt, &trick.UpdatedAt)
 			if err != nil {
 				return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
 			}
