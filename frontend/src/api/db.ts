@@ -1,0 +1,27 @@
+export type Prop = {
+  id: number
+  prop_name: string
+  code: string
+}
+
+export async function getProps(): Promise<Prop[]> {
+  const res = await fetch('/api/props')
+  if (!res.ok) throw new Error(`HTTP${res.status}`)
+  return res.json()
+}
+
+export type Trick = {
+  id: number
+  name: string
+  code: string
+  prop_id: number
+  created_at: string
+  updated_at: string
+}
+
+export async function getTricks(prop_id: number): Promise<Trick[]> {
+  const params = new URLSearchParams({ prop_id: String(prop_id) })
+  const res = await fetch(`/api/tricks?${params}`)
+  if (!res.ok) throw new Error(`HTTP${res.status}`)
+  return res.json()
+}
