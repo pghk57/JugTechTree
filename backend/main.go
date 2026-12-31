@@ -154,6 +154,23 @@ type RequiredRouteMember struct {
 	RequiredTrickId int `json:"required_trick_id"`
 }
 
+func registerRequiredRouteMemberHandler(db *sql.DB) echo.HandlerFunc {
+	return func(c *echo.Context) error {
+		var requiredRouteMember RequiredRouteMember
+		if err := c.Bind(&requiredRouteMember); err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("%+v", err))
+		}
+
+		if requiredRouteMember.RequiredTrickId == 0 || requiredRouteMember.RouteId == 0 {
+			return echo.NewHTTPError(http.StatusBadRequest, "Every field must be filled")
+		}
+		if _, err := db.Exec("INSERT INTO required_route_members (route_id, required_trick_id) VALUES (?, ?)", requiredRouteMember.RouteId, requiredRouteMember.RequiredTrickId); err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
+		}
+		return c.NoContent(http.StatusCreated)
+	}
+}
+
 func main() {
 	e := echo.New()
 
@@ -174,6 +191,7 @@ func main() {
 	api.POST("/prop", insertPropHandler(db))
 	api.POST("/trick", registerTrickHandler(db))
 	api.POST("/required-route", registerRequiredRouteHandler(db))
+	api.POST("/required-route-member", registerRequiredRouteMemberHandler(db))
 
 	if err := e.Start(":8080"); err != nil {
 		e.Logger.Error("failed to start server", "error", err)
