@@ -171,6 +171,30 @@ func registerRequiredRouteMemberHandler(db *sql.DB) echo.HandlerFunc {
 	}
 }
 
+type RecommendedEdge struct {
+	Id          int `json:"id"`
+	FromTrickId int `json:"from_trick_id"`
+	ToTrickId   int `json:"to_trick_id"`
+}
+
+func registerRecommendedEdgeHandler(db *sql.DB) echo.HandlerFunc {
+	return func (c *echo.Context) error {
+		var recommendedEdge RecommendedEdge
+		if err := c.Bind(&recommendedEdge); err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("%+v", err))
+		}
+		fromTrickId, toTrickId := recommendedEdge.FromTrickId, recommendedEdge.ToTrickId
+		if fromTrickId == 0 || toTrickId == 0 {
+			return echo.NewHTTPError(http.StatusBadRequest, "Every field must be filled")
+		}
+
+		if _, err := db.Exec("INSERT INTO recommended_edges (from_trick_id, to_trick_id) VALUES (?, ?)", fromTrickId, toTrickId); err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
+		}
+		return c.NoContent(http.StatusCreated)
+	}
+}
+
 func main() {
 	e := echo.New()
 
@@ -192,6 +216,7 @@ func main() {
 	api.POST("/trick", registerTrickHandler(db))
 	api.POST("/required-route", registerRequiredRouteHandler(db))
 	api.POST("/required-route-member", registerRequiredRouteMemberHandler(db))
+	api.POST("/recommended-edge", registerRecommendedEdgeHandler(db))
 
 	if err := e.Start(":8080"); err != nil {
 		e.Logger.Error("failed to start server", "error", err)
