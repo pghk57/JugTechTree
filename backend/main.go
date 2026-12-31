@@ -26,7 +26,7 @@ func healthHandler(c *echo.Context) error {
 
 type PropData struct {
 	Id        int    `json:"id"`
-	Prop_name string `json:"prop_name"`
+	PropName string `json:"prop_name"`
 	Code      string `json:"code"`
 }
 
@@ -38,10 +38,10 @@ func getPropsHandler(db *sql.DB) echo.HandlerFunc {
 		}
 		defer rows.Close()
 
-		var props []PropData
+		props := []PropData{}
 		for rows.Next() {
 			var prop PropData
-			err := rows.Scan(&prop.Id, &prop.Prop_name, &prop.Code)
+			err := rows.Scan(&prop.Id, &prop.PropName, &prop.Code)
 			if err != nil {
 				return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
 			}
@@ -61,7 +61,7 @@ func insertPropHandler(db *sql.DB) echo.HandlerFunc {
 			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("%+v", err))
 		}
 
-		prop_name, code := propData.Prop_name, propData.Code
+		prop_name, code := propData.PropName, propData.Code
 		if prop_name == "" || code == "" {
 			return echo.NewHTTPError(http.StatusBadRequest, "Neither prop name nor code can be empty; prop_name: "+prop_name+" code: "+code)
 		}
@@ -91,11 +91,11 @@ func getTricksHandler(db *sql.DB) echo.HandlerFunc {
 
 		rows, err := db.Query("SELECT * FROM tricks WHERE prop_id = ?;", propId)
 		if err != nil {
-			echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
+			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
 		}
 		defer rows.Close()
 
-		var tricks []TrickData
+		tricks := []TrickData{}
 		for rows.Next() {
 			var trick TrickData
 			err := rows.Scan(&trick.Id, &trick.Code, &trick.PropId, &trick.Name, &trick.CreatedAt, &trick.UpdatedAt)
