@@ -27,13 +27,13 @@ export async function getTricks(prop_id: number): Promise<Trick[]> {
 }
 
 export type RequiredRoute = {
-    id: number
-    goal_trick_id: number
+  id: number
+  goal_trick_id: number
 }
 
 export async function getRequiredRoutes(): Promise<RequiredRoute[]> {
-    const res = await fetch(`/api/required-routes`)
-    if (!res.ok) throw new Error(`HTTP${res.status}`)
-    return res.json()
+  const res = await fetch(`/api/required-routes`)
+  if (!res.ok) throw new Error(`HTTP${res.status}`)
+  return res.json()
 }
 
