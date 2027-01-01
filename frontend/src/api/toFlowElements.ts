@@ -52,7 +52,11 @@ export function convertIntoGraphElements(
   requiredRouteMembers.forEach((requiredRouteMember) => {
     //{ id: '', source: '', target: '', type: 'bezier', style: { stroke: '#FF0000', strokeWidth: 2 }, markerEnd: { type: MarkerType.ArrowClosed, color: '#FF0000', } },
     edges.push({
-      id: 'to-required-route-' + String(requiredRouteMember.route_id) + "-" + String(requiredRouteMember.required_trick_id),
+      id:
+        'to-required-route-' +
+        String(requiredRouteMember.route_id) +
+        '-' +
+        String(requiredRouteMember.required_trick_id),
       source: String(requiredRouteMember.required_trick_id),
       target: 'required-route-' + String(requiredRouteMember.route_id),
       style: {
@@ -64,8 +68,8 @@ export function convertIntoGraphElements(
   recommendedEdges.forEach((recommendedEdge) => {
     edges.push({
       id: 'recommended-' + String(recommendedEdge.id),
-      source: String(recommendedEdge.from_trick_id),
-      target: String(recommendedEdge.to_trick_id),
+      source: String(recommendedEdge.source_trick_id),
+      target: String(recommendedEdge.target_trick_id),
       style: {
         stroke: '#0000FF',
       },
