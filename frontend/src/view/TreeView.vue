@@ -15,6 +15,8 @@ import {
   getRequiredRouteMembers,
   getRecommendedEdges,
   registerRecommendedEdge,
+  registerRequiredRouteMember,
+  registerRequiredRoute,
 } from '@/api/db'
 import { useRoute } from 'vue-router'
 import { convertIntoGraphElements } from '@/api/toFlowElements'
@@ -96,13 +98,32 @@ async function onConnect(connection: Connection) {
   } else if (edgeMode.value === 'recommended') {
     try {
       await registerRecommendedEdge(Number(connection.source), Number(connection.target))
-      await loadGraph()
     } catch (e) {
       registerError.value = String(e)
     }
   } else if (edgeMode.value === 'required') {
-    // TODO
+    //接続元/先にrequired routeがあるかどうかで場合分け
+    const isSourceRequiredRoute = connection.source.includes('required-route')
+    const isTargetRequiredRoute = connection.target.includes('required-route')
+
+    if (!isSourceRequiredRoute && isTargetRequiredRoute) {
+      const routeId = Number(connection.target.split('-')[-1])
+      try {
+        await registerRequiredRouteMember(Number(connection.source), routeId)
+      } catch (e) {
+        registerError.value = String(e)
+      }
+    } else if (!isSourceRequiredRoute && !isTargetRequiredRoute) {
+      const routeId = await registerRequiredRoute(Number(connection.target))
+      try {
+        await registerRequiredRouteMember(Number(connection.source), routeId)
+      } catch (e) {
+        registerError.value = String(e)
+      }
+    }
   }
+
+  await loadGraph()
 }
 </script>
 
@@ -125,8 +146,8 @@ async function onConnect(connection: Connection) {
   <button @click="edgeMode = 'required'">required</button> <br />
   <button @click="edgeMode = 'recommended'">recommend</button> <br />
   <button @click="edgeMode = 'related'">related</button>
-  <p>{{ edgeMode }}</p>
-  <p>{{ registerError }}</p>
+  <p>edgeMode: {{ edgeMode }}</p>
+  <p>registerError: {{ registerError }}</p>
 
   <p>{{ getTricksError != null ? getTricksError : 'succeeded to getTricks' }}</p>
   <p>requiredRoutes: {{ requiredRoutes }}</p>
