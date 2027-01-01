@@ -58,6 +58,21 @@ export async function getRequiredRouteMembers(): Promise<RequiredRouteMember[]> 
   return res.json()
 }
 
+export async function registerRequiredRouteMember(source: number, target: number): Promise<void> {
+  const res = await fetch(`/api/required-route-member`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      route_id: target,
+      required_trick_id: source,
+    }),
+  })
+  if (!res.ok) throw new Error(`HTTP${res.status}`)
+  return
+}
+
 export type RecommendedEdge = {
   id: number
   source_trick_id: number
