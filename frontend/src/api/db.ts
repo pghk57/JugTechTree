@@ -37,6 +37,16 @@ export async function getRequiredRoutes(): Promise<RequiredRoute[]> {
   return res.json()
 }
 
+export async function registerRequiredRoute(goalTrickId: number): Promise<number> {
+  const res = await fetch(`/api/required-route`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ goal_trick_id: goalTrickId }),
+  })
+  if (!res.ok) throw new Error(`HTTP${res.status}`)
+  return res.json()
+}
+
 export type RequiredRouteMember = {
   route_id: number
   required_trick_id: number
