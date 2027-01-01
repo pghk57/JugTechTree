@@ -18,6 +18,8 @@ import {
 } from '@/api/db'
 import { useRoute } from 'vue-router'
 import { convertIntoGraphElements } from '@/api/toFlowElements'
+import TrickNode from './TrickNode.vue'
+import RequiredRouteNode from './RequiredRouteNode.vue'
 
 const jugProps = ref<Prop[]>()
 const getPropsError = ref<string | null>()
@@ -89,7 +91,8 @@ const registerError = ref<string | null>()
 
 async function onConnect(connection: Connection) {
   registerError.value = null
-  if (edgeMode.value === 'related') { // TODO
+  if (edgeMode.value === 'related') {
+    // TODO
   } else if (edgeMode.value === 'recommended') {
     try {
       await registerRecommendedEdge(Number(connection.source), Number(connection.target))
@@ -97,18 +100,25 @@ async function onConnect(connection: Connection) {
     } catch (e) {
       registerError.value = String(e)
     }
-  } else if (edgeMode.value === 'required') { // TODO
+  } else if (edgeMode.value === 'required') {
+    // TODO
   }
 }
 </script>
 
 <template>
   <h2>Here's what all jugglers want!!</h2>
-  <div style="width: 50vw; height: 50vh">
+  <div style="width: 100vw; height: 100vh">
     <VueFlow :nodes="nodes" :edges="edges" @connect="onConnect">
+      <template #node-trick="nodeProps">
+        <TrickNode :data="nodeProps.data" />
+      </template>
+      <template #node-requiredRoute="nodeProps">
+        <RequiredRouteNode :data="nodeProps.data" />
+      </template>
       <Controls />
       <MiniMap />
-      <Background variant="dots" :gap="12" :size="1" />
+      <Background variant="dots" :gap="12" :size="1" bg-color="white" />
     </VueFlow>
   </div>
 

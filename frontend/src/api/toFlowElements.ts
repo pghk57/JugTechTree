@@ -28,6 +28,7 @@ export function convertIntoGraphElements(
   tricks.forEach((trick) => {
     nodes.push({
       id: String(trick.id),
+      type: 'trick',
       data: { label: trick.name + String(trick.id), code: trick.code },
       position: { x: 0, y: 0 },
     })
@@ -36,6 +37,7 @@ export function convertIntoGraphElements(
   requiredRoutes.forEach((requiredRoute) => {
     nodes.push({
       id: 'required-route-' + String(requiredRoute.id),
+      type: 'requiredRoute',
       data: { label: 'required-route-' + String(requiredRoute.id), code: 'route' },
       position: { x: 0, y: 0 },
     })
