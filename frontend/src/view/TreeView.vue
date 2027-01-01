@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Edge, Node } from '@xyflow/vue'
+import type { Connection, Edge, Node } from '@xyflow/vue'
 import { onMounted, ref, shallowRef } from 'vue'
 import { Background, Controls, MiniMap, VueFlow } from '@xyflow/vue'
 import { getLayoutedElements } from '@/api/layout'
@@ -14,6 +14,7 @@ import {
   getRequiredRoutes,
   getRequiredRouteMembers,
   getRecommendedEdges,
+  registerRecommendedEdge,
 } from '@/api/db'
 import { useRoute } from 'vue-router'
 import { convertIntoGraphElements } from '@/api/toFlowElements'
@@ -82,17 +83,40 @@ async function loadGraph() {
 }
 
 onMounted(loadGraph)
+
+const edgeMode = ref('related')
+const registerError = ref<string | null>()
+
+async function onConnect(connection: Connection) {
+  registerError.value = null
+  if (edgeMode.value === 'related') { // TODO
+  } else if (edgeMode.value === 'recommended') {
+    try {
+      await registerRecommendedEdge(Number(connection.source), Number(connection.target))
+      await loadGraph()
+    } catch (e) {
+      registerError.value = String(e)
+    }
+  } else if (edgeMode.value === 'required') { // TODO
+  }
+}
 </script>
 
 <template>
   <h2>Here's what all jugglers want!!</h2>
   <div style="width: 50vw; height: 50vh">
-    <VueFlow :nodes="nodes" :edges="edges">
+    <VueFlow :nodes="nodes" :edges="edges" @connect="onConnect">
       <Controls />
       <MiniMap />
       <Background variant="dots" :gap="12" :size="1" />
     </VueFlow>
   </div>
+
+  <button @click="edgeMode = 'required'">required</button> <br />
+  <button @click="edgeMode = 'recommended'">recommend</button> <br />
+  <button @click="edgeMode = 'related'">related</button>
+  <p>{{ edgeMode }}</p>
+  <p>{{ registerError }}</p>
 
   <p>{{ getTricksError != null ? getTricksError : 'succeeded to getTricks' }}</p>
   <p>requiredRoutes: {{ requiredRoutes }}</p>

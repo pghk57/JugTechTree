@@ -59,3 +59,19 @@ export async function getRecommendedEdges(): Promise<RecommendedEdge[]> {
   if (!res.ok) throw new Error(`HTTP${res.status}`)
   return res.json()
 }
+
+export async function registerRecommendedEdge(source: number, target: number): Promise<void> {
+  const res = await fetch(`/api/recommended-edge`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      source_trick_id: source,
+      target_trick_id: target,
+    }),
+  })
+
+  if (!res.ok) throw new Error(`HTTP${res.status}`)
+  return
+}
