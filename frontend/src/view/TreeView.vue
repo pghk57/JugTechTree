@@ -33,7 +33,7 @@ const getRecommendedEdgesError = shallowRef<string | null>()
 const nodes = shallowRef<Node[]>([])
 const edges = shallowRef<Edge[]>([])
 
-onMounted(async () => {
+async function loadGraph() {
   try {
     jugProps.value = await getProps()
     for (const prop of jugProps.value ?? []) {
@@ -79,7 +79,9 @@ onMounted(async () => {
   const layoutedElements = getLayoutedElements(initialElements.nodes, initialElements.edges)
   nodes.value = layoutedElements.nodes
   edges.value = layoutedElements.edges
-})
+}
+
+onMounted(loadGraph)
 </script>
 
 <template>
