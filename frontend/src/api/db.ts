@@ -50,8 +50,8 @@ export async function getRequiredRouteMembers(): Promise<RequiredRouteMember[]> 
 
 export type RecommendedEdge = {
   id: number
-  from_trick_id: number
-  to_trick_id: number
+  source_trick_id: number
+  target_trick_id: number
 }
 
 export async function getRecommendedEdges(): Promise<RecommendedEdge[]> {

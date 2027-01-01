@@ -215,9 +215,9 @@ func registerRequiredRouteMemberHandler(db *sql.DB) echo.HandlerFunc {
 }
 
 type RecommendedEdge struct {
-	Id          int `json:"id"`
-	FromTrickId int `json:"from_trick_id"`
-	ToTrickId   int `json:"to_trick_id"`
+	Id            int `json:"id"`
+	SourceTrickId int `json:"source_trick_id"`
+	TargetTrickId int `json:"target_trick_id"`
 }
 
 func getRecommendedEdgesHandler(db *sql.DB) echo.HandlerFunc {
@@ -231,7 +231,7 @@ func getRecommendedEdgesHandler(db *sql.DB) echo.HandlerFunc {
 		recommendedEdges := []RecommendedEdge{}
 		for rows.Next() {
 			var recommendedEdge RecommendedEdge
-			err := rows.Scan(&recommendedEdge.Id, &recommendedEdge.FromTrickId, &recommendedEdge.ToTrickId)
+			err := rows.Scan(&recommendedEdge.Id, &recommendedEdge.SourceTrickId, &recommendedEdge.TargetTrickId)
 			if err != nil {
 				return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
 			}
@@ -248,12 +248,12 @@ func registerRecommendedEdgeHandler(db *sql.DB) echo.HandlerFunc {
 		if err := c.Bind(&recommendedEdge); err != nil {
 			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("%+v", err))
 		}
-		fromTrickId, toTrickId := recommendedEdge.FromTrickId, recommendedEdge.ToTrickId
-		if fromTrickId == 0 || toTrickId == 0 {
+		sourceTrickId, targetTrickId := recommendedEdge.SourceTrickId, recommendedEdge.TargetTrickId
+		if sourceTrickId == 0 || targetTrickId == 0 {
 			return echo.NewHTTPError(http.StatusBadRequest, "Every field must be filled")
 		}
 
-		if _, err := db.Exec("INSERT INTO recommended_edges (from_trick_id, to_trick_id) VALUES (?, ?)", fromTrickId, toTrickId); err != nil {
+		if _, err := db.Exec("INSERT INTO recommended_edges (source_trick_id, target_trick_id) VALUES (?, ?)", sourceTrickId, targetTrickId); err != nil {
 			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
 		}
 		return c.NoContent(http.StatusCreated)
