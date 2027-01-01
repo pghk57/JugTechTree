@@ -164,10 +164,15 @@ func registerRequiredRouteHandler(db *sql.DB) echo.HandlerFunc {
 		if requiredRoute.GoalTrickId == 0 {
 			return echo.NewHTTPError(http.StatusBadRequest, "trick id must be specified")
 		}
-		if _, err := db.Exec("INSERT INTO required_routes (trick_id) VALUES (?)", requiredRoute.GoalTrickId); err != nil {
+		res, err := db.Exec("INSERT INTO required_routes (trick_id) VALUES (?)", requiredRoute.GoalTrickId)
+		if err != nil {
 			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
 		}
-		return c.NoContent(http.StatusCreated)
+		id, err := res.LastInsertId()
+		if err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError, fmt.Sprintf("%+v", err))
+		}
+		return c.JSON(http.StatusCreated, id)
 	}
 }
 
